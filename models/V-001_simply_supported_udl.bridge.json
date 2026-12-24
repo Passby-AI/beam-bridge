@@ -1,0 +1,40 @@
+{
+  "schema": "BridgeCAE/1.0",
+  "meta": {
+    "caseId": "V-001",
+    "title": "简支梁 10 m，全跨均布荷载 20 kN/m（不计自重）",
+    "author": "胡敏乐",
+    "role": "model",
+    "created": "2026-12-24",
+    "note": "首轮联调主验收模型；工况名 Q 与 docs/Interfaces.md、bridge-core/tests/solver_tests.cpp 一致。"
+  },
+  "spans_m": [10.0],
+  "supports": [
+    { "x_m": 0.0, "type": "Roller" },
+    { "x_m": 10.0, "type": "Roller" }
+  ],
+  "n_elem_per_m": 1.0,
+  "material": {
+    "E_GPa": 30.0,
+    "rho_kg_m3": 2500.0,
+    "allowStress_MPa": 0.0
+  },
+  "section": {
+    "type": "Rect",
+    "b_m": 0.3,
+    "h_m": 0.6
+  },
+  "g_m_s2": 9.81,
+  "allowDeflectionRatio": 0.0,
+  "basicCases": [
+    {
+      "name": "Q",
+      "point": [],
+      "udl": [
+        { "x1_m": 0.0, "x2_m": 10.0, "q_kN_per_m": 20.0 }
+      ],
+      "selfWeight": false
+    }
+  ],
+  "combineCases": []
+}

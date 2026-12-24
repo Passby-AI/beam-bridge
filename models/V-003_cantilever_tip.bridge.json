@@ -1,0 +1,39 @@
+{
+  "schema": "BridgeCAE/1.0",
+  "meta": {
+    "caseId": "V-003",
+    "title": "悬臂梁 5 m，自由端集中力 50 kN（不计自重）",
+    "author": "胡敏乐",
+    "role": "model",
+    "created": "2026-12-24",
+    "note": "x=0 为固定端（w=0 且 theta=0）；n_elem_per_m=2 对应 10 个单元。根部内力弯矩 -250 kN·m，固定端反力偶 +250 kN·m（逆时针），两者符号不同。"
+  },
+  "spans_m": [5.0],
+  "supports": [
+    { "x_m": 0.0, "type": "Fixed" }
+  ],
+  "n_elem_per_m": 2.0,
+  "material": {
+    "E_GPa": 30.0,
+    "rho_kg_m3": 2500.0,
+    "allowStress_MPa": 0.0
+  },
+  "section": {
+    "type": "Rect",
+    "b_m": 0.3,
+    "h_m": 0.6
+  },
+  "g_m_s2": 9.81,
+  "allowDeflectionRatio": 0.0,
+  "basicCases": [
+    {
+      "name": "P",
+      "point": [
+        { "x_m": 5.0, "P_kN": 50.0 }
+      ],
+      "udl": [],
+      "selfWeight": false
+    }
+  ],
+  "combineCases": []
+}

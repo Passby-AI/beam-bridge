@@ -1,0 +1,35 @@
+{
+  "schema": "BridgeCAE/1.0",
+  "meta": {
+    "caseId": "BAD-E001",
+    "title": "非法样例：缺少 section 字段（预期 E001 模型/参数缺项）",
+    "author": "胡敏乐",
+    "role": "model",
+    "created": "2026-12-24",
+    "note": "导入时应拒绝并保留原工程；section 整块缺失，无法计算 A、I、W。"
+  },
+  "spans_m": [10.0],
+  "supports": [
+    { "x_m": 0.0, "type": "Roller" },
+    { "x_m": 10.0, "type": "Roller" }
+  ],
+  "n_elem_per_m": 1.0,
+  "material": {
+    "E_GPa": 30.0,
+    "rho_kg_m3": 2500.0,
+    "allowStress_MPa": 0.0
+  },
+  "g_m_s2": 9.81,
+  "allowDeflectionRatio": 0.0,
+  "basicCases": [
+    {
+      "name": "Q",
+      "point": [],
+      "udl": [
+        { "x1_m": 0.0, "x2_m": 10.0, "q_kN_per_m": 20.0 }
+      ],
+      "selfWeight": false
+    }
+  ],
+  "combineCases": []
+}

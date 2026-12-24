@@ -1,0 +1,41 @@
+{
+  "schema": "BridgeCAE/1.0",
+  "meta": {
+    "caseId": "V-004",
+    "title": "两跨连续梁 2×10 m，全跨均布荷载 20 kN/m（不计自重）",
+    "author": "胡敏乐",
+    "role": "model",
+    "created": "2026-12-24",
+    "note": "中支点 x=10 m 为共享节点，仅约束竖向位移、不约束转角；n_elem_per_m=2 对应总 40 个单元（每跨 20）。均布区间 0~20 m 覆盖全梁。"
+  },
+  "spans_m": [10.0, 10.0],
+  "supports": [
+    { "x_m": 0.0, "type": "Roller" },
+    { "x_m": 10.0, "type": "Roller" },
+    { "x_m": 20.0, "type": "Roller" }
+  ],
+  "n_elem_per_m": 2.0,
+  "material": {
+    "E_GPa": 30.0,
+    "rho_kg_m3": 2500.0,
+    "allowStress_MPa": 0.0
+  },
+  "section": {
+    "type": "Rect",
+    "b_m": 0.3,
+    "h_m": 0.6
+  },
+  "g_m_s2": 9.81,
+  "allowDeflectionRatio": 0.0,
+  "basicCases": [
+    {
+      "name": "Q",
+      "point": [],
+      "udl": [
+        { "x1_m": 0.0, "x2_m": 20.0, "q_kN_per_m": 20.0 }
+      ],
+      "selfWeight": false
+    }
+  ],
+  "combineCases": []
+}
