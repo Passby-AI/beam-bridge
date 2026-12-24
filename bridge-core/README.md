@@ -3,7 +3,7 @@
 本目录是成员 4（姚天慧，solver）实现的 **BridgeCAE 求解内核**：纯 C++11 + Eigen 3.4.0 头文件库，不依赖 Qt、FastCAE 界面或渲染组件，可独立编译、控制台运行与单元测试，后续接入 APPFlow 的 `BridgeCAE` 模块（`GUIBridgeDialog` 与 `BridgeOperators`）。
 
 > 设计依据：[`docs/solver-design.md`](../docs/solver-design.md)（选型、公式、输入输出、验证）；需求与接口：[`docs/software-requirements-design.md`](../docs/software-requirements-design.md) 第 4～6 节。
-> 当前状态：**内核已完成并通过 92 项控制台自测（MSVC 19.51 x64 + Eigen 3.4.0，实测）**；FastCAE 桌面集成（按钮→操作器→属性面板→导出）尚未完成，由成员 2/5/6 接线。
+> 当前状态：**内核已完成并通过 94 项控制台自测（MSVC 19.51 x64 + Eigen 3.4.0，实测）**；FastCAE 桌面集成（按钮→操作器→属性面板→导出）尚未完成，由成员 2/5/6 接线。
 
 ## 1. 能力范围
 
@@ -54,7 +54,7 @@ build\Release\solver_tests.exe
 
 Linux/macOS 可选：`cmake -S . -B build -DBRIDGE_EIGEN_INCLUDE=<eigen include> && cmake --build build && ./build/solver_tests`。
 
-> 最近一次实测（2026-12-24，Release x64）：`92 passed, 0 failed`，编译无警告。示例耗时：V-001（n=10）约 0.06 ms、V-004（n=40）约 0.3 ms、V-001 n=100 约 2.3 ms（墙钟 `steady_clock`，含组装与后处理；不同机器/系统负载会有波动）。
+> 最近一次实测（2026-12-24，Release x64）：`94 passed, 0 failed`，编译无警告。示例耗时：V-001（n=10）约 0.06 ms、V-004（n=40）约 0.3 ms、V-001 n=100 约 2.3 ms（墙钟 `steady_clock`，含组装与后处理；不同机器/系统负载会有波动）。
 > 注意：本内核为独立 `BridgeCore` 库的实测；**不是 FastCAE FlowApp 内的整机实测**，界面集成尚未完成。
 
 ## 4. 接口（`BeamSolver.h` / `BridgeTypes.h`）
@@ -83,7 +83,7 @@ bool ok = Bridge::BeamSolver::validate(project, "Q", code, msg);
 | V-002 简支 10 m + 跨中 P 100 kN | w_mid、M_mid、σ、反力、跨中剪力左右 | w_mid=−12.8600823 mm；M_mid=250 kN·m；反力合计 100 kN；跨中剪力左 +50、右 −50 kN |
 | V-003 悬臂 5 m + 端部 P 50 kN（n=10） | w_tip、M_root、上/下缘应力、反力/反力偶、端部转角 | w_tip=−12.8600823 mm；M_root=−250 kN·m；σ_top=+13.8888889 MPa、σ_bottom=−13.8888889 MPa；R=50 kN、反力偶 +250 kN·m；θ_tip=−0.0038580247 rad |
 | V-004 两跨连续 2×10 m + UDL 20 kN/m（总 40 单元） | M_B、三支座反力、最大挠度及位置、max M | M_B=−250 kN·m；反力 75/250/75 kN；max\|w\|=6.6865104 mm（x=4.225 m，相对闭式解 6.6865699 mm 约 8.9e-6，采样离散）；含负弯矩与正弯矩极性 |
-| 组合叠加 | 1.2Q + 1.4P 与 1.2·R_Q + 1.4·R_P 逐点比较 | w_mid=−37.2942387 mm 等，相对差 0；M_mid=650 kN·m（=1.2×250+1.4×250）；重复引用正负抵消=全 0 响应 |
+| 组合叠加/自重 | 1.2Q + 1.4P 逐点比较；selfWeight=true 的 SW + 组合 1.2SW+1.4Q 逐点比较 | w_mid=−37.2942387 mm 等，响应线性叠加；自重组合 w_mid=−0.0267629565 m 与单工况加权和相对差 2.593e-16；重复引用正负抵消=全 0 响应 |
 | 边界 | 悬臂 n=1；n_elem_per_m=0 | n=1 端部挠度 −12.8600823 mm，DOF 正确；0 被拒绝 E002 |
 | 网格收敛 | V-001 n=2/4/10/20/40/100；V-004 每跨 n=10/20/40/80 | V-001 w_mid 恒为 −16.0751029 mm、M=250（一致荷载/Hermite 精确）；V-001 n=100 DOF=200、耗时约 2.3 ms、平衡残差 1.2e-10；V-004 max\|w\|：6.686337→6.686510→6.686566→6.686566 mm（趋近 6.686570），M_B 恒 −250 |
 | 限值/安全判定 | V-001 设 [σ]=10/15 MPa、L/400；V-002 设 L/1000；缺省不设限值 | 13.889>10 → 应力不满足；<15 → 通过；w=16.075<25 mm → 挠度通过；V-002 w=12.86>10 mm → 不满足；未设限值→has*=false |
@@ -107,7 +107,7 @@ bool ok = Bridge::BeamSolver::validate(project, "Q", code, msg);
 
 ## 7. 与设计文档的差异/更新（待评审）
 
-1. **实现结构**：`docs/solver-design.md` 的 `BridgeProjectData` 草案用 QList/QString（Qt）；内核为脱离 Qt 的可独立构建版本用 std::vector/std::string 的 `Project/SolveResult`（`BridgeTypes.h`）；接入 APPFlow 时在操作器/界面层做字段映射或统一结构（不影响本内核 92 项测试）。
+1. **实现结构**：`docs/solver-design.md` 的 `BridgeProjectData` 草案用 QList/QString（Qt）；内核为脱离 Qt 的可独立构建版本用 std::vector/std::string 的 `Project/SolveResult`（`BridgeTypes.h`）；接入 APPFlow 时在操作器/界面层做字段映射或统一结构（不影响本内核 94 项测试）。
 2. **均布区间**：按设计 2.3 的“端点强制为节点、整单元覆盖”实现；不支持区间端点在单元内部的部分覆盖一致荷载（若测试要求部分跨覆盖，需要改采样/荷载实现，列 V2.0 可选）。
 3. **组合**：嵌套组合（组合引用组合）不支持 → E003；只允许引用基本工况。
 4. **挠度限值 L 的取法**：当前用全梁总长 L；待评审确认按跨/最大跨（Q-05）。

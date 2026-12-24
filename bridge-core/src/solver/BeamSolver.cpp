@@ -62,8 +62,7 @@ namespace Bridge
             bool isCombined = false;
             std::vector<PointLoad> points; // downward kN
             std::vector<UDL> udls;         // downward kN/m
-            bool selfWeight = false;
-            double factor = 1.0;           // for nested/combined (not used for basic direct)
+            double selfWeightFactor = 0.0; // self-weight line load factor in this resolved case
         };
 
         // Per-element distributed downward load (N/m) constant within each element.
@@ -101,7 +100,7 @@ namespace Bridge
                 out.isCombined = false;
                 out.points = basic->point;
                 out.udls = basic->udl;
-                out.selfWeight = basic->selfWeight;
+                out.selfWeightFactor = basic->selfWeight ? 1.0 : 0.0;
                 return true;
             }
             const CombineLoadCase* comb = nullptr;
@@ -135,7 +134,7 @@ namespace Bridge
                 // linear combination: weighted sum of basis loads
                 for (const auto& pt : ref->point) { PointLoad q = pt; q.P_kN *= f.factor; out.points.push_back(q); }
                 for (const auto& u : ref->udl) { UDL q = u; q.q_kN_per_m *= f.factor; out.udls.push_back(q); }
-                if (ref->selfWeight) out.selfWeight = true;
+                if (ref->selfWeight) out.selfWeightFactor += f.factor;
             }
             return true;
         }
@@ -239,8 +238,8 @@ namespace Bridge
         res.dofTotal = ndof; res.L_m = mesh.L_m;
 
         // Self weight: uniform downward line load rho*A*g (N/m), applied once for cases with selfWeight.
-        const double qSw = rc.selfWeight ? project.material.rho_kg_m3 * (sec.type == SectionType::Rect ? sec.A_m2 : project.section.A_m2) * project.g_m_s2 : 0.0;
-        if (rc.selfWeight && !(qSw > 0.0) && project.material.rho_kg_m3 > 0.0)
+        const double qSw = rc.selfWeightFactor * project.material.rho_kg_m3 * sec.A_m2 * project.g_m_s2;
+        if (rc.selfWeightFactor != 0.0 && !(qSw > 0.0) && project.material.rho_kg_m3 > 0.0)
         { /* only possible with zero A, rejected in computeSectionProperties */ }
 
         std::vector<double> qDown; // N/m per element, downward positive

@@ -223,6 +223,17 @@ int main()
         const double expW = -5.0 * 4414.5 * 1e4 / (384.0 * 30e9 * 0.0054);
         int im = nodeAt(r, 5.0);
         checkNear(r.w_m[im], expW, 1e-6, "self-weight w_mid (m)");
+
+        BasicLoadCase q; q.name = "Q"; q.udl = {{0.0, 10.0, 20.0}};
+        CombineLoadCase comb; comb.name = "SWQ"; comb.factors = {{"SW", 1.2}, {"Q", 1.4}};
+        p.basicCases = {sw, q}; p.combineCases = {comb};
+        SolveResult rsw = sol.solve(p, "SW");
+        SolveResult rq = sol.solve(p, "Q");
+        SolveResult rcomb = sol.solve(p, "SWQ");
+        check(rcomb.status == ErrorCode::Ok, "self-weight combination solve status", rcomb.message);
+        const int ic = nodeAt(rcomb, 5.0);
+        checkNear(rcomb.w_m[ic], 1.2 * rsw.w_m[ic] + 1.4 * rq.w_m[ic], 1e-9,
+                  "self-weight combination w_mid superposition (m)");
     }
 
     // ---------------- errors ----------------

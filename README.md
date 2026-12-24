@@ -2,7 +2,7 @@
 
 > 基于 FastCAE 的线弹性梁桥静力分析软件：比较不同荷载工况下的挠度、弯矩、剪力与弯曲正应力，并用解析解验证。
 
-**项目状态**　需求与设计阶段（V0.9 评审稿）。当前可直接运行的是 **Web 前端原型（mock 占位数据）**；目标 **FastCAE APPFlow 桌面模块 `BridgeCAE` 与 C++ 求解器尚未实现、尚未集成**。
+**项目状态**　需求与设计阶段（V0.9 评审稿）+ **求解内核已实现并自测通过**。当前仓库有两块可运行内容：① **Web 前端原型（mock 占位数据）**；② **`bridge-core/` 求解内核（纯 C++ + Eigen，94 项控制台自测通过）**。**FastCAE APPFlow 桌面模块 `BridgeCAE` 的界面/操作器/导出集成尚未完成，Web 原型也尚未接入真实求解内核。**
 
 ![BeamBridge Web 前端原型实际页面截图（mock 数据）](docs/assets/prototype-ui.png)
 
@@ -22,11 +22,23 @@
 | 表单输入检查 | ✅ 原型可用 | `L > 0`、`EI > 0`、`P ≠ 0`、`a ∈ [0, L]`，不通过给出提示 |
 | 示意图与图表 | ⚠️ 仅界面演示 | 梁/支座/集中荷载示意图会随输入更新；弯矩图、剪力图与结果表来自 mock 数据 |
 | CSV 导出 | ⚠️ 导出的是 mock 表格 | 文件为 `beam_bridge_results.csv`，不代表计算结果 |
-| 真实求解、FastCAE 桌面端、3D 云图 | ❌ 未实现 | 为课程设计目标，见[需求与设计说明书](docs/software-requirements-design.md) |
+| **求解内核（bridge-core）** | ✅ 已完成并自测 | Euler–Bernoulli 梁单元（w、θ），集中力/均布/自重/组合、简支/悬臂/连续梁、反力/内力/挠度/应力、限值判定、E001～E005 错误码；`bridge-core/README.md` 有构建与实测证据，**94 passed, 0 failed** |
+| 真实求解接入界面、FastCAE 桌面端、3D 云图 | ❌ 未完成 | 桌面端（成员 2/5/6）与内核对接待集成；Web 原型仍用 mock；见[需求与设计说明书](docs/software-requirements-design.md) |
 
 **目标功能（规划中，编号对应需求文档）**：F-01 参数化模型（简支/悬臂/连续梁）· F-02 `.bridge.json` 导入导出 · F-03 材料与截面（A、I、W）· F-04 集中力/区间均布/自重/组合工况 · F-05 梁单元求解与安全判定 · F-06 2D 曲线、结果表与 3D 变形云图 · F-07 CSV/报告导出与结果过期保护 · F-08 非法输入、约束不足和求解失败处理。
 
-## 快速开始（Web 原型，当前唯一可运行部分）
+## 快速开始 A：求解内核（`bridge-core`，真实计算）
+
+前置：Windows x64、MSVC（VS 2026 工具链）、CMake、Eigen 3.4.0 头文件（随课设 FastCAE 的 `APPFlow/Tools/Win64/Eigen/include`，已在本机验证，无需联网）。
+
+```bat
+cd bridge-core
+build_msvc.bat
+```
+
+实测输出末行：`94 passed, 0 failed`。也可手动 `cmake -S . -B build -G "Visual Studio 18 2026" -A x64 -DBRIDGE_EIGEN_INCLUDE="E:/FastCAE/FastCAECodeBase/FITK_Apps/APPFlow/Tools/Win64/Eigen/include"` → `cmake --build build --config Release` → `build\Release\solver_tests.exe`。详细接口、单位与实测结果见 [`bridge-core/README.md`](bridge-core/README.md) 和 [`bridge-core/tests/复核记录_求解器自测.md`](bridge-core/tests/复核记录_求解器自测.md)。
+
+## 快速开始 B：Web 原型（mock 数据，仅界面演示）
 
 前置条件：现代浏览器（Edge / Chrome / Firefox）。无需安装依赖，无需联网，也无需先安装 FastCAE。
 
@@ -149,7 +161,7 @@ beam-bridge/
 4. 推送个人分支并创建 Pull Request；由组长审核后合并到 `main`。不要擅自合并、强制推送或改写他人历史。
 5. 改动前先 `git status --short --branch`，阅读 [`AGENTS.md`](AGENTS.md)；文档检查链接/单位/符号，功能改动给出对应验证，未验证项如实记录。
 
-目前可直接运行的只有浏览器前端原型，修改 `src/frontend/` 后刷新页面即可自检；`BridgeCAE` 桌面代码与测试框架尚未建立，不能声称已完成构建或数值测试。
+当前可直接运行的有两块：① 浏览器前端原型（mock），修改 `src/frontend/` 后刷新页面即可自检；② `bridge-core/` 求解内核与 94 项控制台自测（`bridge-core/build_msvc.bat`）。`BridgeCAE` 桌面界面/操作器/导出代码尚未建立，Web 原型尚未接真实求解内核；整机端到端与正式评审/测试用例执行仍待完成，不能声称已完成。
 
 ## 计划与里程碑
 
