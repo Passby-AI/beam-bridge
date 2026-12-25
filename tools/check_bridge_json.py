@@ -339,16 +339,20 @@ def total_load(loads):
 # 3. 闭式解核对（只覆盖首版四个标准算例的结构形式）
 # ---------------------------------------------------------------------------
 REFERENCE = {
-    "V-001": {"structure": "简支梁 L=10 m，全跨均布 20 kN/m",
+    "V-001": {"kind": "simply_supported",
+              "structure": "简支梁 L=10 m，全跨均布 20 kN/m",
               "w_mid_mm": -16.075103, "M_mid_kNm": 250.0,
               "R_kN": [100.0, 100.0], "sigma_max_MPa": 13.888889},
-    "V-002": {"structure": "简支梁 L=10 m，跨中集中 100 kN",
+    "V-002": {"kind": "simply_supported",
+              "structure": "简支梁 L=10 m，跨中集中 100 kN",
               "w_mid_mm": -12.860082, "M_mid_kNm": 250.0,
               "R_kN": [50.0, 50.0], "sigma_max_MPa": 13.888889},
-    "V-003": {"structure": "悬臂梁 L=5 m，自由端集中 50 kN",
+    "V-003": {"kind": "cantilever",
+              "structure": "悬臂梁 L=5 m，自由端集中 50 kN",
               "w_tip_mm": -12.860082, "M_root_kNm": -250.0,
               "R_vert_kN": 50.0, "R_moment_kNm": 250.0},
-    "V-004": {"structure": "两跨连续 2×10 m，全跨均布 20 kN/m",
+    "V-004": {"kind": "two_span_continuous",
+              "structure": "两跨连续 2×10 m，全跨均布 20 kN/m",
               "M_B_kNm": -250.0, "R_kN": [75.0, 250.0, 75.0],
               "w_max_mm": -6.686570},
 }
@@ -518,27 +522,46 @@ def theory_for_document(doc, props):
     return kind, out
 
 
-def compare_reference(case_id, values):
+def compare_reference(case_id, values, kind=None):
+    """与发布参考值逐项比对。
+
+    返回 (rows, errors)：
+      rows   —— [(指标, 参考值, 计算值, 相对误差)]，供逐项打印；
+      errors —— 无法比对的原因（结构类型不符、缺必需指标、指标维度不符），
+                非空即表示核对未完成，调用方必须判失败。
+    """
     ref = REFERENCE.get(case_id)
-    if not ref or not values:
-        return []
+    if not ref:
+        return [], []
+    errors = []
+    want = ref.get("kind")
+    if kind is not None and want and kind != want:
+        errors.append("结构类型不匹配：文件为 %s，参考值 %s 对应 %s（%s）"
+                      % (kind, case_id, want, ref.get("structure", "")))
+    if not values:
+        errors.append("没有可核对的闭式解指标（工况为空或结构形式不受支持）")
+        return [], errors
     rows = []
     for key, rv in ref.items():
-        if key == "structure":
+        if key in ("structure", "kind"):
             continue
         av = values.get(key)
         if av is None:
+            errors.append("缺少必需指标：%s" % key)
             continue
         if isinstance(rv, list):
+            if not isinstance(av, list) or len(av) != len(rv):
+                errors.append("指标维度不匹配：%s（参考 %d 项，计算 %s 项）"
+                              % (key, len(rv), len(av) if isinstance(av, list) else "非列表"))
+                continue
             for i, r in enumerate(rv):
-                a = av[i] if i < len(av) else float("nan")
+                a = av[i]
                 rel = abs(a - r) / abs(r) if r else abs(a - r)
                 rows.append((key + "[%d]" % i, r, a, rel))
-        elif key in ("w_mid_mm", "w_tip_mm", "w_max_mm", "sigma_max_MPa", "M_mid_kNm",
-                     "M_root_kNm", "M_B_kNm", "R_vert_kN", "R_moment_kNm", "x_at_max_m"):
+        else:
             rel = abs(av - rv) / abs(rv) if rv else abs(av - rv)
             rows.append((key, rv, av, rel))
-    return rows
+    return rows, errors
 
 
 # ---------------------------------------------------------------------------
@@ -626,29 +649,37 @@ def check_file(path, show_theory):
                     else:
                         parts.append("%s=%.6g" % (k, v))
                 print("    工况 %s：%s" % (name, "；".join(parts)))
-            rows = compare_reference(case_id, (values or {}).get(
-                (doc.get("basicCases") or [{}])[0].get("name")))
+            first_case = ((doc.get("basicCases") or [{}])[0] or {}).get("name")
+            rows, errors = compare_reference(case_id, (values or {}).get(first_case), kind)
+            bad_keys = []
             if rows:
                 print("    与发布参考值对比：")
-                bad_keys = []
                 for key, ref, act, rel in rows:
                     flag = "OK" if (rel <= 1e-4 or (ref == 0 and abs(act) < 1e-6)) else "偏差过大"
                     print("      %-16s 参考 %12.6f  计算 %12.6f  相对误差 %.2e  %s"
                           % (key, ref, act, rel, flag))
                     if flag != "OK":
                         bad_keys.append(key)
-                if bad_keys:
-                    ok = False
-                    theory_state = "mismatch"
-                    print("    偏差过大项：%s" % "、".join(bad_keys))
-                else:
-                    theory_state = "ok"
+            if errors:
+                print("    参考值核对未通过：")
+                for err in errors:
+                    print("      - %s" % err)
+                ok = False
+                theory_state = "incomplete"
+            elif bad_keys:
+                ok = False
+                theory_state = "mismatch"
+                print("    偏差过大项：%s" % "、".join(bad_keys))
+            elif rows:
+                theory_state = "ok"
             else:
                 print("    无发布参考值，未核对")
                 theory_state = "no_reference"
 
     if theory_state == "mismatch":
         print("  结论：未通过（模型数据符合规则，但闭式解核对存在偏差）")
+    elif theory_state == "incomplete":
+        print("  结论：未通过（参考值核对缺项或结构类型不符，见上方原因）")
     elif theory_state == "ok":
         print("  结论：通过校验（含闭式解核对）")
     elif theory_state == "unsupported":
