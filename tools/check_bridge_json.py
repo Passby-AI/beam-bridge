@@ -9,7 +9,7 @@
 2. 提交前自检 models/ 下的算例文件，避免把坏文件带进测试；
 3. 作为测试用例 T-002（JSON 往返/导入）、T-010~T-012（边界值）的输入侧证据。
 
-重要边界：本脚本只校验**模型数据**并计算**闭式解参考值**，不替代 BridgeCAE
+重要边界：本脚本只校验**模型数据**并计算**闭式解参考值**，不替代 BeamBridge
 软件（BridgeCore / BeamSolver）的求解与实测，输出不能写成"软件实测结果"。
 
 用法：
@@ -26,7 +26,7 @@ import os
 import re
 import sys
 
-SCHEMA_ID = "BridgeCAE/1.0"
+SCHEMA_ID = "BeamBridge/1.0"
 DEFAULT_G = 9.81
 
 # ---------------------------------------------------------------------------
@@ -607,10 +607,12 @@ def check_file(path, show_theory):
         print("  组合工况 %-4s = %s" % (comb["name"], expr))
 
     ok = True
+    theory_state = "not_requested"   # 结论文案必须与核对状态绑定，不能一律打印"通过"
     if show_theory:
         kind, values = theory_for_document(doc, props)
         if kind == "unsupported":
             print("  闭式解核对：结构形式 %s 无内置闭式解，跳过" % kind)
+            theory_state = "unsupported"
         else:
             print("  闭式解核对（结构形式：%s；参考值来自解析解，不是软件实测）：" % kind)
             for name, vals in (values or {}).items():
@@ -628,13 +630,33 @@ def check_file(path, show_theory):
                 (doc.get("basicCases") or [{}])[0].get("name")))
             if rows:
                 print("    与发布参考值对比：")
+                bad_keys = []
                 for key, ref, act, rel in rows:
                     flag = "OK" if (rel <= 1e-4 or (ref == 0 and abs(act) < 1e-6)) else "偏差过大"
                     print("      %-16s 参考 %12.6f  计算 %12.6f  相对误差 %.2e  %s"
                           % (key, ref, act, rel, flag))
-                    ok = ok and flag == "OK"
+                    if flag != "OK":
+                        bad_keys.append(key)
+                if bad_keys:
+                    ok = False
+                    theory_state = "mismatch"
+                    print("    偏差过大项：%s" % "、".join(bad_keys))
+                else:
+                    theory_state = "ok"
+            else:
+                print("    无发布参考值，未核对")
+                theory_state = "no_reference"
 
-    print("  结论：通过校验")
+    if theory_state == "mismatch":
+        print("  结论：未通过（模型数据符合规则，但闭式解核对存在偏差）")
+    elif theory_state == "ok":
+        print("  结论：通过校验（含闭式解核对）")
+    elif theory_state == "unsupported":
+        print("  结论：模型数据通过规则校验；闭式解未核对（该结构形式无内置闭式解），不得当作理论值已验证")
+    elif theory_state == "no_reference":
+        print("  结论：模型数据通过规则校验；闭式解未核对（无发布参考值），不得当作理论值已验证")
+    else:
+        print("  结论：通过校验（仅规则校验，未做闭式解核对）")
     return ok
 
 
