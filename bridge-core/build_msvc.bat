@@ -2,7 +2,11 @@
 rem BridgeCore MSVC build + test helper (course machine).
 rem Override Eigen path via environment variable BRIDGE_EIGEN_INCLUDE.
 setlocal
-if "%BRIDGE_EIGEN_INCLUDE%"=="" set "BRIDGE_EIGEN_INCLUDE=E:\FastCAE\FastCAECodeBase\FITK_Apps\APPFlow\Tools\Win64\Eigen\include"
+if "%BRIDGE_EIGEN_INCLUDE%"=="" (
+  echo BRIDGE_EIGEN_INCLUDE is not set.
+  echo Set it to the Eigen 3.4 directory containing Eigen\Core, then rerun this script.
+  exit /b 1
+)
 call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars64.bat" >nul 2>&1
 if errorlevel 1 (echo VCVARS_FAILED & exit /b 1)
 where cmake >nul 2>&1
