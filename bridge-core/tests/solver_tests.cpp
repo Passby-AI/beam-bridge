@@ -3,6 +3,7 @@
 // Reference values: docs/solver-design.md 4.2 (closed-form Euler-Bernoulli solutions).
 #include "../src/solver/BeamSolver.h"
 #include "../src/solver/BridgeSection.h"
+#include "../src/visualization/BridgeScene.h"
 
 #include <cmath>
 #include <cstdio>
@@ -44,9 +45,121 @@ static double sumReactions(const SolveResult& r, bool moment = false)
     double s = 0; for (const auto& x : r.reactions) if (x.isMoment == moment) s += x.value; return s;
 }
 
+static int countLines(const BridgeVisualization::Scene& scene,
+                      BridgeVisualization::LineKind kind)
+{
+    int count = 0;
+    for (const auto& line : scene.lines)
+        if (line.kind == kind) ++count;
+    return count;
+}
+
+static bool hasNodeAt(const BridgeVisualization::Scene& scene, double x)
+{
+    for (double nodeX : scene.nodeX_m)
+        if (std::fabs(nodeX - x) < 1e-12) return true;
+    return false;
+}
+
+static bool hasDownwardShaft(const BridgeVisualization::Scene& scene,
+                             BridgeVisualization::LineKind kind)
+{
+    for (const auto& line : scene.lines)
+        if (line.kind == kind && std::fabs(line.x1_m - line.x2_m) < 1e-12 &&
+            line.y1_m > line.y2_m)
+            return true;
+    return false;
+}
+
+static void checkVisualizationScene()
+{
+    using namespace BridgeVisualization;
+
+    Project project = baseProject();
+    project.spans_m = {10.0};
+    project.supports = {{0.0, SupportType::Roller},
+                        {10.0, SupportType::Roller}};
+    BasicLoadCase q;
+    q.name = "Q";
+    q.udl = {{0.0, 10.0, 20.0}};
+    BasicLoadCase p;
+    p.name = "P";
+    p.point = {{5.0, 100.0}};
+    project.basicCases = {q, p};
+
+    Scene scene;
+    std::string error;
+    check(buildScene(project, "Q", scene, error), "visualization Q scene builds", error);
+    check(scene.nodeCount == 11 && scene.elementCount == 10 &&
+          scene.nodeX_m.size() == 11,
+          "visualization uses mesh nodes and elements");
+    check(countLines(scene, LineKind::Beam) == 10,
+          "visualization connects adjacent mesh nodes");
+    check(countLines(scene, LineKind::RollerSupport) == 6,
+          "visualization draws both roller supports");
+    check(countLines(scene, LineKind::UdlExtent) == 1 &&
+          countLines(scene, LineKind::UdlArrow) > 0,
+          "visualization Q shows full-span distributed load");
+    check(hasDownwardShaft(scene, LineKind::UdlArrow),
+          "positive Q arrows point downward");
+    check(!scene.labels.empty() && scene.labels[0].text == "20 kN/m",
+          "visualization Q labels load value and unit");
+
+    check(buildScene(project, "P", scene, error), "visualization P scene builds", error);
+    check(scene.caseName == "P" &&
+          countLines(scene, LineKind::UdlExtent) == 0 &&
+          countLines(scene, LineKind::UdlArrow) == 0 &&
+          countLines(scene, LineKind::PointLoad) == 3,
+          "switching Q to P replaces old load graphics");
+    check(scene.labels.size() == 1 && scene.labels[0].text == "100 kN" &&
+          std::fabs(scene.labels[0].x_m - 5.0) < 1e-12,
+          "visualization P labels centered point load");
+    check(hasDownwardShaft(scene, LineKind::PointLoad),
+          "positive P arrow points downward");
+
+    project.spans_m = {12.0};
+    project.supports = {{0.0, SupportType::Roller},
+                        {12.0, SupportType::Roller}};
+    project.basicCases[0].udl = {{0.0, 12.0, 20.0}};
+    project.basicCases[1].point = {{6.0, 100.0}};
+    check(buildScene(project, "P", scene, error) &&
+          scene.length_m == 12.0 && scene.elementCount == 12 &&
+          std::fabs(scene.nodeX_m.back() - 12.0) < 1e-12 &&
+          std::fabs(scene.labels[0].x_m - 6.0) < 1e-12,
+          "visualization follows updated 12 m project geometry");
+    check(buildScene(project, "Q", scene, error) &&
+          scene.length_m == 12.0 &&
+          countLines(scene, LineKind::UdlExtent) == 1 &&
+          std::fabs(scene.labels[0].x_m - 6.0) < 1e-12,
+          "visualization Q follows updated 12 m load range");
+
+    project.supports.push_back({3.25, SupportType::Roller});
+    project.basicCases[0].udl = {{1.25, 11.5, 20.0}};
+    check(buildScene(project, "Q", scene, error) &&
+          scene.nodeCount == 16 && scene.elementCount == 15 &&
+          hasNodeAt(scene, 1.25) && hasNodeAt(scene, 3.25) &&
+          hasNodeAt(scene, 11.5),
+          "visualization preserves support and load mesh nodes");
+
+    check(!buildScene(project, "missing", scene, error) &&
+          !error.empty() && scene.lines.empty() && scene.labels.empty(),
+          "missing case reports error and clears stale graphics");
+
+    bool stable = true;
+    for (int i = 0; i < 4; ++i)
+    {
+        stable = stable && buildScene(project, "Q", scene, error) &&
+                 countLines(scene, LineKind::PointLoad) == 0;
+        stable = stable && buildScene(project, "P", scene, error) &&
+                 countLines(scene, LineKind::UdlArrow) == 0;
+    }
+    check(stable, "repeated Q/P refreshes do not accumulate load graphics");
+}
+
 int main()
 {
     BeamSolver sol;
+    checkVisualizationScene();
 
     // ---------------- V-001: simply supported, L=10 m, full UDL 20 kN/m, 10 elems ----------------
     {

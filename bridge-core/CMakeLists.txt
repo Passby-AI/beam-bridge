@@ -26,7 +26,13 @@ add_library(BridgeCore STATIC
 target_include_directories(BridgeCore PUBLIC "${BRIDGE_EIGEN_INCLUDE}" src/solver)
 target_include_directories(BridgeCore PRIVATE "${BRIDGE_EIGEN_INCLUDE}")
 
+add_library(BridgeVisualization STATIC
+  src/visualization/BridgeScene.cpp
+)
+target_link_libraries(BridgeVisualization PUBLIC BridgeCore)
+target_include_directories(BridgeVisualization PUBLIC src/visualization)
+
 add_executable(solver_tests tests/solver_tests.cpp)
-target_link_libraries(solver_tests PRIVATE BridgeCore)
+target_link_libraries(solver_tests PRIVATE BridgeCore BridgeVisualization)
 enable_testing()
 add_test(NAME solver_tests COMMAND solver_tests)
