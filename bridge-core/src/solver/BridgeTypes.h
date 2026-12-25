@@ -1,6 +1,6 @@
-// BridgeCAE solver data types (solver role: Yao Tianhui, team member 4).
+// BeamBridge solver data types (solver role: Yao Tianhui, team member 4).
 // Pure C++ (no Qt, no FastCAE GUI dependency) so it can be built and tested in a
-// console harness before being wired into the FastCAE APPFlow BridgeCAE module.
+// console harness before being wired into the FastCAE APPFlow BeamBridge module.
 //
 // Unit conventions (see docs/solver-design.md sections 2.7 and 4.1):
 //   inputs  : interface units (m, GPa, kg/m^3, kN, kN/m, MPa)

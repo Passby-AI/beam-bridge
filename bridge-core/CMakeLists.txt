@@ -1,7 +1,7 @@
 # BridgeCore solver library + console self-tests.
-# Requires CMake >= 3.16 and Eigen 3.4 headers (default path is the course FastCAE bundle;
-# override with -DBRIDGE_EIGEN_INCLUDE=<dir>). Example MSVC build:
-#   cmake -S bridge-core -B bridge-core/build -A x64 -DBRIDGE_EIGEN_INCLUDE="E:/FastCAE/FastCAECodeBase/FITK_Apps/APPFlow/Tools/Win64/Eigen/include"
+# Requires CMake >= 3.16 and Eigen 3.4 headers. Pass -DBRIDGE_EIGEN_INCLUDE=<dir>,
+# where <dir> directly contains Eigen/Core. Example MSVC build:
+#   cmake -S bridge-core -B bridge-core/build -A x64 -DBRIDGE_EIGEN_INCLUDE="<path-to-eigen>"
 #   cmake --build bridge-core/build --config Release
 #   bridge-core/build/Release/solver_tests.exe
 cmake_minimum_required(VERSION 3.16)
@@ -13,9 +13,14 @@ if(MSVC)
   add_compile_options(/utf-8 /W4)
 endif()
 
-set(BRIDGE_EIGEN_INCLUDE "E:/FastCAE/FastCAECodeBase/FITK_Apps/APPFlow/Tools/Win64/Eigen/include" CACHE PATH "Eigen 3 include directory")
-if(NOT EXISTS "${BRIDGE_EIGEN_INCLUDE}/Eigen/Core")
-  message(FATAL_ERROR "Eigen headers not found in ${BRIDGE_EIGEN_INCLUDE}")
+set(BRIDGE_EIGEN_INCLUDE "" CACHE PATH "Eigen 3.4 directory containing Eigen/Core")
+if(NOT BRIDGE_EIGEN_INCLUDE OR NOT EXISTS "${BRIDGE_EIGEN_INCLUDE}/Eigen/Core"
+   OR IS_DIRECTORY "${BRIDGE_EIGEN_INCLUDE}/Eigen/Core")
+  message(FATAL_ERROR
+    "Invalid BRIDGE_EIGEN_INCLUDE='${BRIDGE_EIGEN_INCLUDE}'. "
+    "Set it to the Eigen 3.4 directory containing Eigen/Core and rerun:\n"
+    "  cmake -S \"${CMAKE_SOURCE_DIR}\" -B \"${CMAKE_BINARY_DIR}\" "
+    "-DBRIDGE_EIGEN_INCLUDE=<path-to-eigen>")
 endif()
 
 add_library(BridgeCore STATIC

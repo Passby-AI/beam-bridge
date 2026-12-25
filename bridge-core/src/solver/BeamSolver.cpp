@@ -1,4 +1,4 @@
-// BridgeCAE BeamSolver implementation (member 4: solver integration & calculation).
+// BeamBridge BeamSolver implementation (member 4: solver integration & calculation).
 // Theory and sign convention: docs/solver-design.md sections 2.1-2.8.
 // Euler-Bernoulli 2-node beam element (w1, theta1, w2, theta2). Linear elastic,
 // small deformation, static, plane bending. x right, y up, loads downward positive
