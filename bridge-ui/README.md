@@ -1,6 +1,6 @@
 # BridgeUI（Qt 桌面主界面模块）
 
-本目录实现 Issue #3 要求的 BridgeCAE Qt Widgets 主界面布局与基础工程交互功能，作为桌面端主窗口框架，预留前处理参数编辑、集成层 `BridgeService`、求解内核 `BridgeCore` 与后处理可视化的接入点。
+本目录实现 Issue #3 要求的 BeamBridge Qt Widgets 主界面布局与基础工程交互功能，作为桌面端主窗口框架，预留前处理参数编辑、集成层 `BridgeService`、求解内核 `BridgeCore` 与后处理可视化的接入点。
 
 ## 界面布局与功能
 
@@ -32,10 +32,10 @@ Pop-Location
 
 ```powershell
 $env:PATH = "$QtPrefix/bin;$env:PATH"
-.\build\bridge-ui\Release\BridgeCAE.exe
+.\build\bridge-ui\Release\BeamBridge.exe
 ```
 
 ## 与其他模块的衔接约定
 
-- 工程文件采用 UTF-8 编码的 `.bridge.json`（`schema: "BridgeCAE/1.0"`），与 `models/` 中的标准算例格式保持兼容。
+- 工程文件采用 UTF-8 编码的 `.bridge.json`（`schema: "BeamBridge/1.0"`），与 `models/` 中的标准算例格式保持兼容。
 - 界面层不包含有限元求解实现，后续联调阶段将由集成层 `BridgeService` 接管工程状态与 `BridgeCore::BeamSolver` 调用，后处理模块替换“计算结果视图（预留）”页签内容。

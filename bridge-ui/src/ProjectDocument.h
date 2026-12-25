@@ -46,11 +46,11 @@ struct ProjectSummary {
 };
 
 // 轻量级 UI 工程文档容器：
-// 负责维护当前打开的 .bridge.json（BridgeCAE/1.0）工程状态、脏标记与文件读写。
+// 负责维护当前打开的 .bridge.json（BeamBridge/1.0）工程状态、脏标记与文件读写。
 // 不包含有限元计算或网格划分逻辑，后续联调阶段由集成层 BridgeService 接管求解与结果快照。
 class ProjectDocument {
 public:
-    static constexpr const char* kSupportedSchema = "BridgeCAE/1.0";
+    static constexpr const char* kSupportedSchema = "BeamBridge/1.0";
 
     ProjectDocument() = default;
 

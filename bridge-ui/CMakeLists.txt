@@ -47,12 +47,12 @@ else()
     target_compile_options(BridgeUILib PRIVATE -Wall -Wextra)
 endif()
 
-add_executable(BridgeCAE WIN32
+add_executable(BeamBridge WIN32
     src/main.cpp
 )
-target_link_libraries(BridgeCAE PRIVATE BridgeUILib)
+target_link_libraries(BeamBridge PRIVATE BridgeUILib)
 if(MSVC)
-    target_compile_options(BridgeCAE PRIVATE /utf-8 /W4)
+    target_compile_options(BeamBridge PRIVATE /utf-8 /W4)
 endif()
 
 option(BRIDGE_UI_BUILD_TESTS "Build Qt Test suite for BridgeUI" ON)

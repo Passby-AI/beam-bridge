@@ -160,7 +160,7 @@ CentralWorkspace::CentralWorkspace(QWidget* parent)
     cardLayout->setContentsMargins(28, 24, 28, 24);
     cardLayout->setSpacing(12);
 
-    auto* welcomeTitle = new QLabel(QStringLiteral("BridgeCAE 梁桥受力分析软件"), card);
+    auto* welcomeTitle = new QLabel(QStringLiteral("BeamBridge 梁桥受力分析软件"), card);
     welcomeTitle->setAlignment(Qt::AlignCenter);
     welcomeTitle->setStyleSheet(QStringLiteral("font-size: 18px; font-weight: 700; color: #0f172a; border: none;"));
 

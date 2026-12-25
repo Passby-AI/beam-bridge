@@ -19,7 +19,7 @@ class OutputConsole;
 class ProjectTreeWidget;
 class PropertyPanel;
 
-// BridgeCAE Qt 桌面主窗口（Issue #3）：
+// BeamBridge Qt 桌面主窗口（Issue #3）：
 // 提供标准菜单栏、工具栏、中央工作区、左侧工程状态栏、右侧属性栏与底部终端窗口，
 // 并实现新建/打开/保存/另存为/关闭工程及未保存修改提示等基础交互。
 class MainWindow : public QMainWindow {

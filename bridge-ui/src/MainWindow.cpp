@@ -25,8 +25,8 @@
 namespace BridgeUI {
 
 namespace {
-const QString kAppName = QStringLiteral("BridgeCAE");
-const QString kFileFilter = QStringLiteral("BridgeCAE 工程文件 (*.bridge.json);;JSON 文件 (*.json);;所有文件 (*.*)");
+const QString kAppName = QStringLiteral("BeamBridge");
+const QString kFileFilter = QStringLiteral("BeamBridge 工程文件 (*.bridge.json);;JSON 文件 (*.json);;所有文件 (*.*)");
 }
 
 MainWindow::MainWindow(QWidget* parent)
@@ -46,7 +46,7 @@ MainWindow::MainWindow(QWidget* parent)
 
     m_uiReady = true;
     m_outputConsole->appendMessage(
-        QStringLiteral("BridgeCAE Qt 主界面启动完成。支持新建（Ctrl+N）或打开（Ctrl+O）.bridge.json 工程。"));
+        QStringLiteral("BeamBridge Qt 主界面启动完成。支持新建（Ctrl+N）或打开（Ctrl+O）.bridge.json 工程。"));
 }
 
 void MainWindow::setupCentralAndDocks()
@@ -161,7 +161,7 @@ void MainWindow::setupMenusAndToolBar()
     m_actExit = new QAction(QStringLiteral("退出(&X)"), this);
     m_actExit->setObjectName(QStringLiteral("actionExit"));
     m_actExit->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q));
-    m_actExit->setStatusTip(QStringLiteral("退出 BridgeCAE 应用程序"));
+    m_actExit->setStatusTip(QStringLiteral("退出 BeamBridge 应用程序"));
     connect(m_actExit, &QAction::triggered, this, &QWidget::close);
 
     m_fileMenu->addAction(m_actNew);
@@ -315,7 +315,7 @@ void MainWindow::setupMenusAndToolBar()
     auto* actGuide = m_helpMenu->addAction(QStringLiteral("界面使用说明"));
     connect(actGuide, &QAction::triggered, this, &MainWindow::onShowUsageGuide);
 
-    auto* actAbout = m_helpMenu->addAction(QStringLiteral("关于 BridgeCAE"));
+    auto* actAbout = m_helpMenu->addAction(QStringLiteral("关于 BeamBridge"));
     connect(actAbout, &QAction::triggered, this, &MainWindow::onShowAbout);
 
     // 主工具栏（快捷入口）
@@ -390,7 +390,7 @@ bool MainWindow::openProject()
     } else {
         path = QFileDialog::getOpenFileName(
             this,
-            QStringLiteral("打开 BridgeCAE 工程"),
+            QStringLiteral("打开 BeamBridge 工程"),
             m_lastDirectory,
             kFileFilter);
     }
@@ -732,14 +732,14 @@ void MainWindow::onShowUsageGuide()
 void MainWindow::onShowAbout()
 {
     const QString text = QStringLiteral(
-        "BridgeCAE 梁桥受力分析软件（Qt 主界面框架）\n\n"
+        "BeamBridge 梁桥受力分析软件（Qt 主界面框架）\n\n"
         "• 架构分层：Qt Widgets 主界面 / 集成层 BridgeService / 求解内核 BridgeCore\n"
-        "• 工程文件格式：.bridge.json（Schema BridgeCAE/1.0）\n"
+        "• 工程文件格式：.bridge.json（Schema BeamBridge/1.0）\n"
         "• 单位约定：输入 m、GPa、kg/m³、kN、kN/m；输出 mm、kN·m、kN、MPa\n"
         "• 说明：本软件用于教学与算法验证，不能据此判定实际桥梁整体安全。");
-    m_outputConsole->appendMessage(QStringLiteral("查看“关于 BridgeCAE”信息。"));
+    m_outputConsole->appendMessage(QStringLiteral("查看“关于 BeamBridge”信息。"));
     if (!m_suppressAlerts) {
-        QMessageBox::about(this, QStringLiteral("关于 BridgeCAE"), text);
+        QMessageBox::about(this, QStringLiteral("关于 BeamBridge"), text);
     }
 }
 

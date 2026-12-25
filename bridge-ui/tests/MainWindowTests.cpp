@@ -104,7 +104,7 @@ void MainWindowTests::testNewEditSaveReopenRoundTrip()
 
     MainWindow win;
     win.setAlertSuppressForTesting(true);
-    QVERIFY(win.windowTitle().contains(QStringLiteral("BridgeCAE")));
+    QVERIFY(win.windowTitle().contains(QStringLiteral("BeamBridge")));
     QVERIFY(!win.document().isOpen());
 
     // 1. 新建工程
@@ -159,12 +159,13 @@ void MainWindowTests::testNewEditSaveReopenRoundTrip()
     // 6. 关闭并重新打开，验证往返一致
     QVERIFY(win.closeCurrentProject());
     QVERIFY(!win.document().isOpen());
-    QCOMPARE(win.windowTitle(), QStringLiteral("BridgeCAE - 梁桥受力分析软件"));
+    QCOMPARE(win.windowTitle(), QStringLiteral("BeamBridge - 梁桥受力分析软件"));
 
     win.setOpenFileDialogHandler([&]() { return savePath; });
     QVERIFY(win.openProject());
     QVERIFY(win.document().isOpen());
     QVERIFY(!win.document().isModified());
+    QCOMPARE(win.document().summary().schema, QStringLiteral("BeamBridge/1.0"));
     QCOMPARE(win.document().summary().props.primarySpanM, 12.0);
     QCOMPARE(win.document().summary().props.modulusGPa, 35.0);
     QCOMPARE(win.document().summary().supports.at(1).xM, 12.0);
@@ -186,7 +187,14 @@ void MainWindowTests::testInvalidFilePreservesCurrentProject()
     {
         QFile f(badSchema);
         QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
-        f.write("{\"schema\": \"BridgeCAE/9.9\", \"spans_m\": [10.0]}");
+        f.write("{\"schema\": \"BeamBridge/9.9\", \"spans_m\": [10.0]}");
+    }
+
+    const QString legacySchema = tempDir.filePath(QStringLiteral("legacy_schema.bridge.json"));
+    {
+        QFile f(legacySchema);
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
+        f.write("{\"schema\": \"BridgeCAE/1.0\", \"spans_m\": [10.0]}");
     }
 
     MainWindow win;
@@ -200,6 +208,10 @@ void MainWindowTests::testInvalidFilePreservesCurrentProject()
     QVERIFY(win.outputConsole()->plainText().contains(QStringLiteral("[E006]")));
 
     QVERIFY(!win.openProjectFile(badSchema));
+    QVERIFY(win.document().isOpen());
+    QCOMPARE(win.document().displayName(), originalName);
+
+    QVERIFY(!win.openProjectFile(legacySchema));
     QVERIFY(win.document().isOpen());
     QCOMPARE(win.document().displayName(), originalName);
 }
