@@ -1,0 +1,28 @@
+cmake_minimum_required(VERSION 3.16)
+project(BeamBridgePreprocess LANGUAGES CXX)
+
+find_package(Qt5 5.14 REQUIRED COMPONENTS Widgets)
+if(NOT TARGET BridgeCore)
+  add_subdirectory(../bridge-core bridge-core)
+  target_compile_features(BridgeCore PUBLIC cxx_std_17)
+endif()
+
+add_library(BridgeParameterPanel STATIC BeamParameterPanel.cpp BeamParameterPanel.h)
+set_target_properties(BridgeParameterPanel PROPERTIES AUTOMOC ON)
+target_compile_features(BridgeParameterPanel PUBLIC cxx_std_17)
+target_include_directories(BridgeParameterPanel PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_options(BridgeParameterPanel PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
+target_link_libraries(BridgeParameterPanel PUBLIC BridgeCore Qt5::Widgets)
+
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+  add_executable(parameter_panel_preview preview.cpp)
+  target_compile_options(parameter_panel_preview PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
+  target_link_libraries(parameter_panel_preview PRIVATE BridgeParameterPanel)
+
+  include(CTest)
+  if(BUILD_TESTING)
+    add_executable(parameter_panel_test tests/parameter_panel_test.cpp)
+    target_link_libraries(parameter_panel_test PRIVATE BridgeParameterPanel)
+    add_test(NAME parameter_panel_test COMMAND parameter_panel_test -platform offscreen)
+  endif()
+endif()
