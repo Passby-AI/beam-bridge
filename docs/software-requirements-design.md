@@ -12,11 +12,11 @@
 | `README.md` | 项目入口：是什么、当前状态、如何运行、去哪里 | 摘要本文第 1～4 节及链接 |
 | `docs/software-requirements-design.md`（本文） | 需求、验收、总体架构、开发路线与质量计划 | 评审与测试的统一依据 |
 | `docs/Architecture.md` | 前期总体业务流与模块交接 | 本文第 4 节细化，不修改原文件 |
-| `模块详细设计文档.md` | 前期通用模块划分（UI_Input、FEM_Solver 等） | 本文按 BridgeCore 等名称再对应，差异见附录 B |
+| [模块详细设计文档](模块详细设计文档.md) | 前期通用模块划分（UI_Input、FEM_Solver 等） | 本文按 BridgeCore 等名称再对应，差异见附录 B |
 | `docs/solver-design.md` | 求解器选型、公式、输入输出字段与验证 | 本文引用，不重复公式与逐项验证表 |
-| `docs/assets/*.png` | 架构、求解数据流、计划进度图及实际原型截图 | 第 4 节、第 6 节与 README 使用 |
+| `docs/assets/*.png` | 架构、求解数据流、计划进度图及[早期原型截图](assets/prototype-ui.png) | 评审稿插图与历史资料 |
 
-**事实边界**：仓库现包含 Web 前端最小原型（mock 数据）、前期设计文档；FastCAE APPFlow 的 BridgeCAE 模块、C++ 求解器尚未编码集成。APPFlow 环境启动与单模块编译为已有实测，求解数值为公开解析解与仓外独立原型核对；原型截图是真实页面渲染结果，不代表数值软件计算结果。标注【实测】【理论】【自测】【计划】的内容不混写。
+**版本说明**　本稿记录 V0.9 评审时的设计。早期 Web 原型使用固定数据，源码已移除，可在 Git 提交 `ec76afa` 中查阅。当前构建与自测见 [README](../README.md)，联调以[接口约定](Interfaces.md)为准。
 
 ---
 
@@ -39,14 +39,14 @@
 
 | 成员 | 开发职责 | 质量职责 | 设计/证据重点 |
 |---|---|---|---|
-| 1 陈晨（组长） | 项目规划、需求分析及进度管理；需求/架构与发布汇总 | 质量计划，组织技术评审，配置管理 | 本文、README、评审计划与记录、V1.0/V2.0 标签 |
-| 2 李焰 | 软件总体设计、界面与交互；Ribbon/操作器接线与 DLL 加载保障 | 需求评审、设计评审 | 架构图、接口清单、命令→面板闭环、集成记录 |
-| 3 胡敏乐 | 工程模型准备、参数与工况；BridgeCore 数据/校验/IO | 功能测试、边界值测试 | 字段表、截面/工况数据、JSON 往返、边界测试 |
-| 4 姚天慧 | 求解器集成及计算功能；BeamSolver、结果恢复、数值验证 | 工程计算正确性验证 | `docs/solver-design.md`、V-001～V-004 验证表 |
-| 5 杨瑞 | 后处理、可视化与结果展示；2D 曲线、结果面板 | 异常测试、回归测试 | 曲线/结果展示样式、异常/回归记录 |
-| 6 丁健杰 | 功能集成与数据管理；3D 云图、CSV/报告导出、缺陷工单 | 缺陷管理、质量评价与改进 | 导出文件、缺陷清单、测试报告与改进报告 |
+| 1 陈晨（组长） | 项目规划、需求分析、总体架构、构建配置与发布管理 | 质量计划，组织技术评审，配置管理 | 本文、README、评审计划与记录、V1.0/V2.0 标签 |
+| 2 李焰 | FastCAE 接入、主界面与基础交互 | 需求评审、设计评审 | 主窗口、命令入口、属性区与宿主接入记录 |
+| 3 胡敏乐 | 工程算例、测试数据与理论解核对 | 功能测试、边界值测试 | 标准与非法算例、功能与边界测试记录、JSON 往返核对 |
+| 4 姚天慧 | 梁网格生成及求解内核开发；BeamSolver、结果恢复、数值验证 | 工程计算正确性验证 | `docs/solver-design.md`、V-001～V-004 验证表 |
+| 5 杨瑞 | 模型可视化、结果面板、2D 曲线与 3D 云图 | 异常测试、回归测试 | 曲线/结果展示样式、异常/回归记录 |
+| 6 丁健杰 | 工程状态、JSON 读写、求解调度、CSV/报告导出及缺陷管理 | 缺陷管理、质量评价与改进 | 导出文件、缺陷清单、测试报告与改进报告 |
 
-> 分工以任务书六人示例及《软件需求与设计说明书》原表为准；成员 1、2 的“架构/界面”与成员 4 的“求解器集成”不互相替代。跨模块代码由主责开发，评审和测试执行必须由非作者至少交叉覆盖一项。
+> 前处理作为独立功能模块，开发任务通过 Issue 指派。跨模块代码由主责开发，评审和测试执行必须由非作者至少交叉覆盖一项。
 
 ### 1.4 术语与约定
 
@@ -54,7 +54,7 @@
 |---|---|
 | BridgeCAE | 本课程设计的 FastCAE 专用软件名（桌面 C++ 目标） |
 | APPFlow / FlowApp | FastCAE 开源应用中宿主应用及可执行文件；其 Ribbon、操作器、属性面板与全局数据机制可复用 |
-| Web 前端原型 | 仓库 `beam-bridge-analyzer` 下 HTML/CSS/JS 页面，当前 `USE_MOCK=true`，用作交互演示，不是 FastCAE 桌面模块或真实求解器 |
+| Web 前端原型 | 早期用于演示交互的静态页面，未接入求解内核 |
 | V1.0 / V2.0 | 第 3 天初始可运行版本 / 第 6 天质量改进版本（Git tag 计划） |
 | V-001～V-004 | 数值验证算例编号，详见第 2.2 及 solver-design 第 4 节 |
 | F/N/Q/D 编号 | 功能需求 / 非功能需求 / 质量保证过程需求 / 交付要求 |
@@ -154,7 +154,7 @@
 
 ### 4.1 现状与目标架构
 
-**现状（已入库）**：仓库有前期文档（`docs/Architecture.md`、`模块详细设计文档.md`、`docs/solver-design.md`），以及 `beam-bridge-analyzer/src/frontend` 的 Web 原型：模拟梁示意图、截面表、弯/剪图、CSV 导出与表单检查；`BridgeApi.USE_MOCK=true`，分析结果固定为 mock 数据（例如无论怎样修改 EI、P 或荷载位置，返回的表格仍是占位的跨中最大弯矩 250 kN·m；只有回显的输入字段变化），当前不证明任何数值正确性。
+**评审时的原型**　Web 页面演示了梁示意图、截面表、弯矩图、剪力图及 CSV 导出。修改输入不会触发求解，固定的示例数据不能用于验证计算结果。
 
 **目标（待编码/集成）**：单个 FastCAE APPFlow 应用内新增独立业务模块，分层解耦：
 
@@ -175,19 +175,20 @@ BridgeCore（无界面）：BridgeProjectData、BridgeModel、BridgeSection、Br
 
 ![图 1　BridgeCAE 分层架构与 FastCAE APPFlow 集成关系](assets/architecture.png)
 
-*图 1　BridgeCAE 目标分层架构与 FastCAE APPFlow 集成关系（蓝=当前可运行原型，绿/橙/紫=目标设计；具体接口以评审与代码为准）*
+*图 1　BridgeCAE 目标分层架构与 FastCAE APPFlow 集成关系（蓝色为早期 Web 原型，绿、橙、紫为目标设计）*
 
 ### 4.2 模块职责与数据归属
 
 | 模块（目标） | 对应前期模块/文件 | 职责与输入输出 | 所属/主责 |
 |---|---|---|---|
 | Ribbon 与操作器接线 | 主窗口/动作派发 + BridgeOperators | 读工程状态、按按钮名取操作器；`execGUI` 打开面板，`execProfession` 编排调用/刷新；不写求解公式 | 成员 2 |
-| GUIBridgeDialog 面板/曲线/云图 | UI_Input + Result_Reporter 的界面部分 | 采集/校验显示字段，使用临时副本提交或取消；结果表/曲线/云图只读结果对象；单位显示转换 | 成员 5（面板/2D）、成员 6（3D/导出） |
-| BridgeProjectData | 数据总线内的工程状态 | 保存模型/材料/截面/工况/最近结果与版本标识；全局 key=1001（`GDTOther` 起）唯一实例；不依赖界面 | 成员 3（字段与状态），成员 2 接入 |
-| BridgeValidator | 输入合法性/完整性 | 参数范围、荷载位置/区间、组合引用、单位换算；返回错误码/定位字段；同逻辑供面板和求解前防御性检查 | 成员 3（主）/成员 5（提示） |
-| BridgeModel / BridgeSection / BridgeLoadCase | FEM_Solver 的前处理、数据准备 | 生成节点/单元（支座、集中力、均布端点强制节点）；截面→A、I、W；工况与组合规范化；被求解器只读 | 成员 3，成员 4 评审节点/荷载约定 |
+| 前处理（Qt 属性面板与模型更新） | UI_Input | 编辑临时模型的几何、材料、截面及荷载工况，同步支座与荷载位置。校验通过后向集成层提交 `Bridge::Project` 和工况名，失败或取消时保留原工程 | 按任务指派 |
+| GUIBridgeDialog 结果面板、曲线与云图 | Result_Reporter 的界面部分 | 只读结果对象并转换显示单位 | 成员 5 |
+| BridgeProjectData | 数据总线内的工程状态 | 保存模型/材料/截面/工况/最近结果与版本标识；全局 key=1001（`GDTOther` 起）唯一实例；不依赖界面 | 成员 6 |
+| BridgeValidator | 输入合法性/完整性 | 参数范围、荷载位置/区间、组合引用、单位换算；返回错误码/定位字段；同逻辑供面板和求解前防御性检查 | 前处理提示字段错误，集成层检查导入与提交，内核执行求解前检查 |
+| BridgeModel / BridgeSection / BridgeLoadCase | 求解内核的数据准备 | 生成节点/单元（支座、集中力、均布端点强制节点）；截面→A、I、W；工况与组合规范化；被求解器只读 | 成员 4 |
 | BeamSolver | FEM_Solver 的数值内核 | 读模型快照+工况→组装 K、F→约束消去→Eigen 解→反力/端力/弯矩/剪力/应力/挠度/限值与耗时 → SolveResult；错误 E004/E005 | 成员 4（主）/成员 1 复核 |
-| BridgeModelIO / 导出 | 数据管理/报告 | `.bridge.json` 读写、CSV、TXT/HTML 报告；导入先读临时对象并通过校验才替换；导出核对版本/工况 | 成员 3（JSON）/成员 6（CSV/报告） |
+| BridgeModelIO / 导出 | 数据管理/报告 | `.bridge.json` 读写、CSV、TXT/HTML 报告；导入先读临时对象并通过校验才替换；导出核对版本/工况 | 成员 6 |
 | 验证脚本 | 外部对照 | 读取导出的 CSV/独立计算理论基准；测试报告证据；不编入运行时依赖 | 成员 4/成员 1 使用 |
 
 ### 4.3 模块调用与接口约定（系统级）
@@ -242,7 +243,7 @@ FastCAE 集成原则（源码调研结论，供实施；具体头文件路径与
 | 项 | 状态与内容 |
 |---|---|
 | 已核查环境 | Windows x64；FastCAE 开源版 APPFlow（`E:\FastCAE\FastCAECodeBase\FITK_Apps\APPFlow`）可启动 FlowApp、查看 Ribbon 界面；Qt 5.14.2 msvc2017_64、MSVC VS2026 工具链、qmake+jom 可用，OperatorsInterface 单模块增量编译实测通过（2026-12-21）；外部库：VTK 9.0（统一，防 9.0/9.4 混用启动崩溃）、Eigen 3.4.0、qwt 6.2.0（qwt.dll 已随部署到 output/bin）、OCC、Python37 等。OpenFOAM 未装但不用于本课题。 |
-| 已有仓库交付 | 前期设计文档、Web 前端 mock 原型（纯静态 HTML/JS，浏览器可直接打开或本地静态服务器；非 C++ 求解）；无 BridgeCAE C++ 源码/构建目标，无真实求解器。 |
+| 评审时的仓库交付 | 前期设计文档和 Web 交互原型，当时尚未实现求解内核与桌面模块。 |
 | 待验证/待建 | 在 APPFlow 中新增 BridgeCAE 模块的 qmake 工程与构建；Eigen 在 MSVC 工程中的 include/编译；BridgeTypes/ProjectData/Validator/IO 实际 C++ 接口；命令→操作器→面板→求解→导出端到端联调；3D VTK 对象集成；性能/数值/异常实测。 |
 
 ![图 2　求解数据流与异常分支（目标设计）](assets/solve-flow.png)
@@ -268,13 +269,13 @@ FastCAE 集成原则（源码调研结论，供实施；具体头文件路径与
 | BridgeModelIO | 读写 `.bridge.json`、导出 CSV、生成 TXT/HTML 报告 | 导入先临时对象后替换；校验版本/字段/引用；导出前检查结果最新且工况存在 |
 | GUIBridgeDialog | 各属性面板、BridgeChartWidget、BridgeGraphObject（3D） | 面板仅收集/展示与校验提示；取消不提交；曲线/云图/表格共用同一结果数据源 |
 
-> 前期 `模块详细设计文档.md` 的 `UI_Input/Model_Validator/FEM_Solver/Envelope_Checker/Result_Reporter/Sys_Common` 概念保留，但与本文命名映射：FEM_Solver 细化为 `BeamSolver`（位于 BridgeCore），Envelope_Checker 的工程规范包络超本课程线弹性范围，首版只做基本工况与系数线性组合 + 容许应力/挠度限值比较（不做完整公路/铁路规范包络验算）；若后续课程确认需要规范组合，再扩展该模块，避免范围蔓延。字段/公式冲突时以本文需求与 `docs/solver-design.md` 的冻结接口为准并同步更新文档。
+> 前期 [模块详细设计文档](模块详细设计文档.md) 的 `UI_Input/Model_Validator/FEM_Solver/Envelope_Checker/Result_Reporter/Sys_Common` 概念保留，但与本文命名映射：FEM_Solver 细化为 `BeamSolver`（位于 BridgeCore），Envelope_Checker 的工程规范包络超本课程线弹性范围，首版只做基本工况与系数线性组合 + 容许应力/挠度限值比较（不做完整公路/铁路规范包络验算）；若后续课程确认需要规范组合，再扩展该模块，避免范围蔓延。字段/公式冲突时以本文需求与 `docs/solver-design.md` 的冻结接口为准并同步更新文档。
 
 ### 6.4 进度计划（7 天，含前三天验收）
 
 ![图 3　7 天课程设计进度计划](assets/schedule.png)
 
-*图 3　7 天进度计划（计划值；实际以评审/测试/Git 记录为准，当前文档与 mock 原型已入库，桌面模块与求解器待编码）*
+*图 3　7 天进度计划（实际进度以评审、测试和 Git 记录为准）*
 
 | 时间 | 主要工作 | 阶段交付/验收 |
 |---|---|---|
@@ -313,13 +314,13 @@ FastCAE 集成原则（源码调研结论，供实施；具体头文件路径与
 | 同类方案 | CalculiX 开源结构有限元（dhondt.de）；OpenSees（opensees.berkeley.edu / GitHub OpenSees） | 调研访问 2026-12-24；对比见 solver-design 第 1 节 |
 | 理论 | 材料力学/结构力学/有限元教材：Euler-Bernoulli 梁单元、一致节点荷载、经典闭式解/三弯矩方程 | 公式与数值见 `docs/solver-design.md` 第 2～4 节 |
 | 本组资料 | 前期调研与总体技术方案（docx/xlsx/图片）、总体方案 | `E:\FastCAE\BridgeCAE_设计资料\`（含 `beam_ref_check.py`、`03_前期成果与分工\`） |
-| 仓库文档 | README、`docs/Architecture.md`、`模块详细设计文档.md`、`docs/solver-design.md` | 本仓库各文件；本文与 README 为本次更新 |
+| 仓库文档 | README、`docs/Architecture.md`、[模块详细设计文档](模块详细设计文档.md)、`docs/solver-design.md` | 本仓库各文件；本文与 README 为本次更新 |
 
 引用第三方（FastCAE BSD 3-Clause、Qt/Eigen/VTK/qwt/OCC 等）注明来源并遵守许可；模型/代码复用第三方片段需标注来源与许可；AI 辅助内容经成员核查后提交并负责。
 
 ## 附录 B　与仓库现有文档的差异与待确认
 
-1. **现状与目标差异**：`README` 旧文称“仅设计文档无可运行版本”，已新增 Web 前端 mock 原型（`beam-bridge-analyzer/`）；该原型仅演示界面/交互与占位图表，不接真实求解器、不代表数值已通过。目标 FastCAE 桌面模块与求解器尚未实现，后续 `README` 发布/更新必须同步当前实测状态，避免把计划写成已可用。
-2. **总体设计文字差异**：`docs/Architecture.md` 首轮按“平面简支梁”约定；本文按课程多梁型（简支/悬臂/连续）+工况范围，仍以简支 V-001/V-002 作为首轮主验收；若评审决定首版只做单跨简支，则 F-01/F-04 相应条目标注后续版本。`模块详细设计文档.md` 中 `FEM_Solver/Envelope_Checker` 等命名与 Python 接口示意为前期调研草案，实际 FastCAE 实现按本文 `BridgeCore/BeamSolver` 及 C++ 接口落地，不意味着仓库已有对应 Python 实现；规范包络验算不在首版范围，仅做容许应力/挠度简单限值比较。
+1. **现状与目标差异**：早期 Web 原型仅演示交互。后续发布时，README 应区分内核自测结果与桌面端联调结果。
+2. **总体设计文字差异**：`docs/Architecture.md` 首轮按“平面简支梁”约定；本文按课程多梁型（简支/悬臂/连续）+工况范围，仍以简支 V-001/V-002 作为首轮主验收；若评审决定首版只做单跨简支，则 F-01/F-04 相应条目标注后续版本。[模块详细设计文档](模块详细设计文档.md) 中 `FEM_Solver/Envelope_Checker` 等命名与 Python 接口示意为前期调研草案，实际 FastCAE 实现按本文 `BridgeCore/BeamSolver` 及 C++ 接口落地，不意味着仓库已有对应 Python 实现；规范包络验算不在首版范围，仅做容许应力/挠度简单限值比较。
 3. **待设计评审确认**：自研梁单元+Eigen 是否满足“调用已有求解器”要求（如不满足按接口接外部求解器）；`SolveResult` 字段与单位最终冻结；非整单元均布区间支持方式；组合系数/嵌套/全零语义；限值缺省行为与 L/ratio 取法；Eigen 在 APPFlow 工程编译链接方式；结果过期版本键定义。对应 solver-design 第 6 节 Q-01～Q-07。
-4. **文档只写已验证与可验证项**：本机环境实测、独立参比（V-001～V-004 的闭式解与 python 原型核对）、真实 Web mock 原型截图均可复现/追溯；未执行 C++ 编译、未运行 BridgeCAE 求解、未填评审/测试/缺陷实测结果；后续文档更新注明版本/日期/提交，不覆盖他人未授权修改。
+4. **文档只写已验证与可验证项**：本机环境实测、独立参比（V-001～V-004 的闭式解与 python 原型核对）、真实 Web mock 原型截图均可复现/追溯；评审稿编写时未执行 C++ 编译、未运行 BridgeCAE 求解、未填评审/测试/缺陷实测结果；后续文档更新注明版本/日期/提交，不覆盖他人未授权修改。
