@@ -1,0 +1,40 @@
+{
+  "schema": "BeamBridge/1.0",
+  "meta": {
+    "caseId": "BAD-E002",
+    "title": "非法样例：弹性模量 E_GPa=0（预期 E002 参数非法）",
+    "author": "胡敏乐",
+    "role": "model",
+    "created": "2026-12-24",
+    "note": "E 必须为有限正数；对应 docs/Interfaces.md 首轮联调验收第 3 条（将 E 改为 0 应返回 E002）。"
+  },
+  "spans_m": [10.0],
+  "supports": [
+    { "x_m": 0.0, "type": "Roller" },
+    { "x_m": 10.0, "type": "Roller" }
+  ],
+  "n_elem_per_m": 1.0,
+  "material": {
+    "E_GPa": 0.0,
+    "rho_kg_m3": 2500.0,
+    "allowStress_MPa": 0.0
+  },
+  "section": {
+    "type": "Rect",
+    "b_m": 0.3,
+    "h_m": 0.6
+  },
+  "g_m_s2": 9.81,
+  "allowDeflectionRatio": 0.0,
+  "basicCases": [
+    {
+      "name": "Q",
+      "point": [],
+      "udl": [
+        { "x1_m": 0.0, "x2_m": 10.0, "q_kN_per_m": 20.0 }
+      ],
+      "selfWeight": false
+    }
+  ],
+  "combineCases": []
+}

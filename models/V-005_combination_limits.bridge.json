@@ -1,0 +1,75 @@
+{
+  "schema": "BeamBridge/1.0",
+  "meta": {
+    "caseId": "V-005",
+    "title": "简支梁 10 m，自重/均布/集中三基本工况 + 三个组合工况（功能与边界测试数据）",
+    "author": "胡敏乐",
+    "role": "model",
+    "created": "2026-12-24",
+    "note": "用于 F-04 工况设置、F-05 限值判定与 T-005/T-012 边界用例。Q 为全跨均布 20 kN/m，P 为跨中集中 100 kN，G 为自重（q=rho*A*g，只计入一次）。组合 C1=1.2G+1.4Q 检验正系数叠加；C2=1.0Q-0.5P 检验负系数；C3=0.0Q 检验全零系数（结果应为全 0 并给出告警）。allowStress_MPa=15 与 allowDeflectionRatio=400 用于限值判定（V-001 式均布下 sigma=13.889 MPa < 15 通过，跨中挠度 16.075 mm < 10000/400=25 mm 通过）。"
+  },
+  "spans_m": [10.0],
+  "supports": [
+    { "x_m": 0.0, "type": "Roller" },
+    { "x_m": 10.0, "type": "Roller" }
+  ],
+  "n_elem_per_m": 1.0,
+  "material": {
+    "E_GPa": 30.0,
+    "rho_kg_m3": 2500.0,
+    "allowStress_MPa": 15.0
+  },
+  "section": {
+    "type": "Rect",
+    "b_m": 0.3,
+    "h_m": 0.6
+  },
+  "g_m_s2": 9.81,
+  "allowDeflectionRatio": 400.0,
+  "basicCases": [
+    {
+      "name": "Q",
+      "point": [],
+      "udl": [
+        { "x1_m": 0.0, "x2_m": 10.0, "q_kN_per_m": 20.0 }
+      ],
+      "selfWeight": false
+    },
+    {
+      "name": "P",
+      "point": [
+        { "x_m": 5.0, "P_kN": 100.0 }
+      ],
+      "udl": [],
+      "selfWeight": false
+    },
+    {
+      "name": "G",
+      "point": [],
+      "udl": [],
+      "selfWeight": true
+    }
+  ],
+  "combineCases": [
+    {
+      "name": "C1",
+      "factors": [
+        { "caseName": "G", "factor": 1.2 },
+        { "caseName": "Q", "factor": 1.4 }
+      ]
+    },
+    {
+      "name": "C2",
+      "factors": [
+        { "caseName": "Q", "factor": 1.0 },
+        { "caseName": "P", "factor": -0.5 }
+      ]
+    },
+    {
+      "name": "C3",
+      "factors": [
+        { "caseName": "Q", "factor": 0.0 }
+      ]
+    }
+  ]
+}
