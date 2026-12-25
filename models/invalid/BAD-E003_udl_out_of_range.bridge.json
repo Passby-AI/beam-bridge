@@ -1,5 +1,5 @@
 {
-  "schema": "BridgeCAE/1.0",
+  "schema": "BeamBridge/1.0",
   "meta": {
     "caseId": "BAD-E003",
     "title": "非法样例：均布荷载区间 0~15 m 超出 10 m 梁长（预期 E003 荷载非法）",

@@ -1,5 +1,5 @@
 {
-  "schema": "BridgeCAE/1.0",
+  "schema": "BeamBridge/1.0",
   "meta": {
     "caseId": "BAD-E004",
     "title": "非法样例：10 m 梁仅左端一个 Roller 支座（预期 E004 约束不足/机构）",

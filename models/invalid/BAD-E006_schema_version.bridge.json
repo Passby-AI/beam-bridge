@@ -1,12 +1,12 @@
 {
-  "schema": "BridgeCAE/0.9",
+  "schema": "BeamBridge/0.9",
   "meta": {
     "caseId": "BAD-E006",
-    "title": "非法样例：schema 版本为 BridgeCAE/0.9（预期 E006 文件格式/版本错误）",
+    "title": "非法样例：schema 版本为 BeamBridge/0.9（预期 E006 文件格式/版本错误）",
     "author": "胡敏乐",
     "role": "model",
     "created": "2026-12-24",
-    "note": "首版只接受 BridgeCAE/1.0；版本不匹配按文件错误处理，导入失败保留原工程。"
+    "note": "首版只接受 BeamBridge/1.0；版本不匹配按文件错误处理，导入失败保留原工程。"
   },
   "spans_m": [10.0],
   "supports": [

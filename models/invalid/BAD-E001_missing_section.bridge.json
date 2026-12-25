@@ -1,5 +1,5 @@
 {
-  "schema": "BridgeCAE/1.0",
+  "schema": "BeamBridge/1.0",
   "meta": {
     "caseId": "BAD-E001",
     "title": "非法样例：缺少 section 字段（预期 E001 模型/参数缺项）",

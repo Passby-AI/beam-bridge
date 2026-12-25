@@ -1,8 +1,10 @@
 # models —— 工程模型与测试输入（职责：model，成员 3 胡敏乐）
 
-本目录存放 BridgeCAE 的**工程模型文件**（`.bridge.json`，schema `BridgeCAE/1.0`）与配套的**非法输入样例**，是"工程模型准备、参数与工况设置"这项分工的交付数据，同时作为测试用例（`docs/model-test-cases.md`）的输入侧依据。
+本目录存放 BeamBridge 的**工程模型文件**（`.bridge.json`，schema `BeamBridge/1.0`）与配套的**非法输入样例**。按 [`docs/Interfaces.md`](../docs/Interfaces.md) 的分工（成员 3：工程算例、测试数据与理论解核对），它是"工程模型准备、参数与工况设置"环节的交付数据，同时作为测试用例（[`docs/model-test-cases.md`](../docs/model-test-cases.md)）的输入侧依据。
 
 字段与 `bridge-core/src/solver/BridgeTypes.h` 中的 `Bridge::Project` 一一对应，默认单位沿用工程输入单位：长度 m、弹性模量 GPa、密度 kg/m³、集中力 kN、均布荷载 kN/m、应力 MPa；求解前统一换算 SI。字段定义、校验规则与错误码见 [`docs/model-parameter-loadcase-design.md`](../docs/model-parameter-loadcase-design.md)。
+
+> 本目录的 `schema` 标识与字段表是**建议稿**：按 [`docs/Interfaces.md`](../docs/Interfaces.md)「丁健杰维护工程文件字段与版本规则」的约定，字段与版本规则由成员 6 冻结后补入接口约定，届时本目录算例随之同步。目录本身是新增的一级目录（AGENTS 要求事先确认），已在设计文档第 8 节列为 Q-M7 待确认。
 
 > 本目录只有**模型数据**。文件里的数值是输入参数，不是软件计算结果；下方"理论对照值"列是解析解，用于判断求解模块输出是否正确，**不能写成软件实测通过记录**。
 
@@ -41,7 +43,7 @@ V-005 设 `allowStress_MPa = 15`、`allowDeflectionRatio = 400`（限值 25 mm�
 | `BAD-E002_zero_modulus.bridge.json` | `E_GPa = 0` | E002 参数非法 | 阻止提交/求解，定位到 `material.E_GPa` |
 | `BAD-E003_udl_out_of_range.bridge.json` | 均布区间 0～15 m 超出 10 m 梁长 | E003 荷载非法 | 阻止提交/求解，定位到 `basicCases[0].udl[0]` |
 | `BAD-E004_unconstrained.bridge.json` | 仅 1 个 Roller 支座、无固定端 | E004 约束不足/机构 | 求解前拦截，不生成有效结果 |
-| `BAD-E006_schema_version.bridge.json` | schema 为 `BridgeCAE/0.9` | E006 文件格式/版本错误 | 拒绝导入，保留原工程 |
+| `BAD-E006_schema_version.bridge.json` | schema 为 `BeamBridge/0.9` | E006 文件格式/版本错误 | 拒绝导入，保留原工程 |
 
 ## 3 自检方法
 
@@ -50,17 +52,19 @@ python tools/check_bridge_json.py              :: 校验 models/ 全部文件
 python tools/check_bridge_json.py --theory     :: 附闭式解对照表
 ```
 
-脚本只依赖 Python 3 标准库，不参与软件运行。实测输出（2026-12-24，本机 Python 3.13）：
+脚本只依赖 Python 3 标准库，不参与软件运行。实测输出（2026-12-25，Python 3.10）：每个文件末尾打印"结论"，最后汇总为：
 
 ```text
 汇总：10 个文件，全部符合预期
 ```
 
-`--theory` 会把每个算例的闭式解与该文件对应算例的发布参考值逐项比对，V-001～V-004 的跨中挠度、弯矩、反力、应力相对误差均小于 1×10⁻⁷（V-004 最大挠度由数值积分取样，误差 2.5×10⁻⁸）。这一列的意义是**模型数据本身与理论算例一致**，不证明 BridgeCAE 的求解结果正确。
+结论文案与核对状态绑定（PR #12 评审整改项）：闭式解逐项在容差内 → `结论：通过校验（含闭式解核对）`；任一项偏差过大 → `结论：未通过（模型数据符合规则，但闭式解核对存在偏差）` 且退出码为 1；结构形式无内置闭式解或无发布参考值（如 V-005 的三工况组合）→ `结论：模型数据通过规则校验；闭式解未核对…`，不会冒充"通过校验"。
+
+`--theory` 会把每个算例的闭式解与该文件对应算例的发布参考值逐项比对，V-001～V-004 的跨中挠度、弯矩、反力、应力相对误差均小于 1×10⁻⁷（V-004 最大挠度由数值积分取样，误差 2.5×10⁻⁸）。这一列的意义是**模型数据本身与理论算例一致**，不证明 BeamBridge 的求解结果正确。
 
 ## 4 已知限制与未验证项
 
 - `.bridge.json` 目前**尚无 C++ 读写实现**：`BridgeModelIO` 未编码，本目录文件由上述 Python 脚本按同一套规则校验，尚未经过软件导入→保存→重开的往返实测（对应测试用例 T-002 仍为"待执行"）。
 - 格式冻结前的待确认项（与 `docs/solver-design.md` 第 6 节 Q-03～Q-05 相关）：均布荷载非整单元区间的处理方式、组合工况是否允许嵌套、挠度限值 `L/ratio` 中 L 取跨径还是总长。本目录按首版约定准备：均布区间端点由预处理插成节点、组合只引用基本工况、`allowDeflectionRatio` 按总长 L 取限值。
-- 网格密度用 `n_elem_per_m`（每米目标单元数）表达，与 `BridgeModel.cpp` 的实现一致；需求文档 F-01 的"每跨单元数"是界面表达，换算关系见设计文档 3.4 节。
+- 网格密度用 `n_elem_per_m`（每米目标单元数）表达，与 `BridgeModel.cpp` 的实现一致；需求文档 F-01 的"每跨单元数"是界面表达，换算关系见设计文档 3.3 节。
 - 截面类型目前只有 `Rect` 与 `Custom`：工字形截面需按 `Custom` 直接填 A、I、c，尚无自动计算（已在设计文档列为待确认项）。

@@ -1,5 +1,5 @@
 {
-  "schema": "BridgeCAE/1.0",
+  "schema": "BeamBridge/1.0",
   "meta": {
     "caseId": "BAD-E002",
     "title": "非法样例：弹性模量 E_GPa=0（预期 E002 参数非法）",

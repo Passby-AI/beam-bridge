@@ -1,5 +1,5 @@
 {
-  "schema": "BridgeCAE/1.0",
+  "schema": "BeamBridge/1.0",
   "meta": {
     "caseId": "V-003",
     "title": "悬臂梁 5 m，自由端集中力 50 kN（不计自重）",
